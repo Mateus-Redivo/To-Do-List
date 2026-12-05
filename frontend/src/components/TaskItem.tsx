@@ -1,161 +1,87 @@
-import { useState, useRef, useEffect } from 'react';
-import type { TaskItemProps, TaskFormData } from '../types';
+import { Check, Pencil, Trash2, Undo2 } from 'lucide-react'
+import { useState } from 'react'
+import type { Task, TaskInput } from '../types/task'
+import { TaskForm } from './TaskForm'
+import { Button } from './ui/Button'
 
-function TaskItem({ task, onToggle, onDelete, onEdit }: Readonly<TaskItemProps>) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [editForm, setEditForm] = useState<TaskFormData>({
-    title: task.title,
-    description: task.description,
-  });
-  const [editError, setEditError] = useState<string>('');
-  const [saving, setSaving] = useState(false);
-  const titleInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (isEditing) {
-      titleInputRef.current?.focus();
-    }
-  }, [isEditing]);
-
-  function handleEdit() {
-    setEditForm({ title: task.title, description: task.description });
-    setEditError('');
-    setIsEditing(true);
-  }
-
-  function handleCancel() {
-    setIsEditing(false);
-    setEditForm({ title: task.title, description: task.description });
-    setEditError('');
-  }
-
-  async function handleSave() {
-    if (!editForm.title.trim()) {
-      setEditError('O título da tarefa é obrigatório.');
-      titleInputRef.current?.focus();
-      return;
-    }
-
-    setSaving(true);
-    setEditError('');
-    const success = await onEdit(task.id, editForm);
-    setSaving(false);
-    if (success) {
-      setIsEditing(false);
-    }
-  }
-
-  function handleTitleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleSave();
-    } else if (e.key === 'Escape') {
-      handleCancel();
-    }
-  }
-
-  function handleTextareaKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === 'Escape') {
-      handleCancel();
-    }
-  }
-
-  if (isEditing) {
-    return (
-      <div className="task-item editing">
-        <div className="edit-form">
-          {editError && (
-            <div className="edit-error" role="alert">
-              {editError}
-            </div>
-          )}
-          <input
-            ref={titleInputRef}
-            type="text"
-            value={editForm.title}
-            onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-            onKeyDown={handleTitleKeyDown}
-            className="edit-input"
-            placeholder="Título da tarefa"
-            disabled={saving}
-            aria-label="Título da tarefa"
-            aria-invalid={!!editError}
-          />
-          <textarea
-            value={editForm.description}
-            onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-            onKeyDown={handleTextareaKeyDown}
-            className="edit-textarea"
-            placeholder="Descrição (opcional)"
-            disabled={saving}
-            aria-label="Descrição da tarefa"
-          />
-          <div className="edit-actions">
-            <button
-              onClick={handleSave}
-              className="action-button save-button"
-              disabled={saving}
-              aria-busy={saving}
-            >
-              {saving ? 'Salvando...' : 'Salvar'}
-            </button>
-            <button
-              onClick={handleCancel}
-              className="action-button cancel-button"
-              disabled={saving}
-            >
-              Cancelar
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className={`task-item ${task.completed ? 'completed' : 'active'}`}>
-      <div className="task-content">
-        <div className="task-info">
-          <h3 className={`task-item-title ${task.completed ? 'completed' : 'active'}`}>
-            {task.title}
-          </h3>
-          {task.description && (
-            <p className={`task-description ${task.completed ? 'completed' : 'active'}`}>
-              {task.description}
-            </p>
-          )}
-        </div>
-
-        <div className="task-actions">
-          <button
-            onClick={handleEdit}
-            className="action-button edit-button"
-            aria-label={`Editar tarefa "${task.title}"`}
-          >
-            Editar
-          </button>
-          <button
-            onClick={() => onToggle(task.id)}
-            className={`action-button ${task.completed ? 'undo-button' : 'toggle-button'}`}
-            aria-label={task.completed ? `Desfazer conclusão de "${task.title}"` : `Concluir tarefa "${task.title}"`}
-          >
-            {task.completed ? 'Desfazer' : 'Concluir'}
-          </button>
-          <button
-            onClick={() => {
-              if (globalThis.confirm('Tem certeza que deseja remover esta tarefa?')) {
-                onDelete(task.id);
-              }
-            }}
-            className="action-button delete-button"
-            aria-label={`Remover tarefa "${task.title}"`}
-          >
-            Remover
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+export interface TaskActions {
+  onUpdate: (id: number, input: TaskInput) => Promise<boolean>
+  onToggle: (id: number) => void
+  onDelete: (id: number) => void
 }
 
-export default TaskItem;
+export function TaskItem({ task, onUpdate, onToggle, onDelete }: TaskActions & { task: Task }) {
+  const [editing, setEditing] = useState(false)
+
+  async function handleUpdate(input: TaskInput) {
+    const saved = await onUpdate(task.id, input)
+    if (saved) setEditing(false)
+    return saved
+  }
+
+  function handleDelete() {
+    if (window.confirm('Tem certeza que deseja remover esta tarefa?')) onDelete(task.id)
+  }
+
+  if (editing) {
+    return (
+      <li className="rounded-lg border-2 border-blue-300 bg-blue-50 p-4">
+        <TaskForm
+          initialValues={{ title: task.title, description: task.description ?? '' }}
+          onSubmit={handleUpdate}
+          onCancel={() => setEditing(false)}
+        />
+      </li>
+    )
+  }
+
+  const ToggleIcon = task.completed ? Undo2 : Check
+  const toggleLabel = task.completed ? 'Desfazer conclusão' : 'Concluir'
+
+  return (
+    <li
+      className={`flex animate-fade-in flex-col gap-3 rounded-lg border-2 p-4 sm:flex-row sm:items-start sm:justify-between ${
+        task.completed ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50'
+      }`}
+    >
+      <div className="min-w-0 wrap-break-word">
+        <h3
+          className={`text-lg font-semibold ${
+            task.completed ? 'text-green-700 line-through' : 'text-gray-800'
+          }`}
+        >
+          {task.title}
+        </h3>
+        {task.description && <p className="text-sm text-gray-500">{task.description}</p>}
+      </div>
+
+      {/* Botões só com ícone: o aria-label diz o que fazem para leitores de tela */}
+      <div className="flex shrink-0 gap-2">
+        <Button
+          variant="edit"
+          onClick={() => setEditing(true)}
+          aria-label={`Editar "${task.title}"`}
+          title="Editar"
+        >
+          <Pencil aria-hidden className="size-4" />
+        </Button>
+        <Button
+          variant={task.completed ? 'warning' : 'success'}
+          onClick={() => onToggle(task.id)}
+          aria-label={`${toggleLabel} "${task.title}"`}
+          title={toggleLabel}
+        >
+          <ToggleIcon aria-hidden className="size-4" />
+        </Button>
+        <Button
+          variant="danger"
+          onClick={handleDelete}
+          aria-label={`Remover "${task.title}"`}
+          title="Remover"
+        >
+          <Trash2 aria-hidden className="size-4" />
+        </Button>
+      </div>
+    </li>
+  )
+}
