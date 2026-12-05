@@ -1,14 +1,13 @@
 package com.todolist.api.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
-/**
- * Entidade JPA que representa uma tarefa na tabela {@code tasks}.
- *
- * <p>Os tamanhos das colunas espelham as validações de {@link com.todolist.api.dto.TaskDTO}.
- * Se os dois lados divergirem, um valor aprovado pela validação da API pode ser rejeitado
- * pelo banco no INSERT.</p>
- */
 @Entity
 @Table(name = "tasks")
 public class Task {
@@ -26,20 +25,20 @@ public class Task {
     @Column(nullable = false)
     private boolean completed;
 
-    /** Construtor sem argumentos exigido pelo JPA. */
-    public Task() {
-        this.title = "";
-        this.completed = false;
+    // Se duas transações alterarem a mesma tarefa ao mesmo tempo, a segunda falha
+    // em vez de sobrescrever a primeira sem avisar
+    @Version
+    private Long version;
+
+    // O JPA exige um construtor sem argumentos
+    protected Task() {
     }
 
-    /** Cria uma tarefa nova, sempre não concluída. */
     public Task(String title, String description) {
         this.title = title;
         this.description = description;
-        this.completed = false;
     }
 
-    /** @return o id, ou {@code null} se a tarefa ainda não foi persistida */
     public Long getId() {
         return id;
     }
@@ -52,12 +51,8 @@ public class Task {
         return description;
     }
 
-    public boolean getCompleted() {
+    public boolean isCompleted() {
         return completed;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public void setTitle(String title) {

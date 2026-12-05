@@ -1,38 +1,33 @@
 package com.todolist.api.mapper;
 
-import com.todolist.api.dto.TaskDTO;
+import com.todolist.api.dto.TaskRequest;
+import com.todolist.api.dto.TaskResponse;
 import com.todolist.api.model.Task;
-
 import org.springframework.stereotype.Component;
 
-/**
- * Converte entre a entidade {@link Task} e o DTO {@link TaskDTO}, para que a estrutura da
- * tabela não vaze para o contrato da API.
- */
+/** Converte, campo a campo, entre a entidade (banco) e os DTOs (API). */
 @Component
 public class TaskMapper {
 
-    /** Converte uma entidade persistida em DTO de resposta. */
-    public TaskDTO convertToDTO(Task task) {
-        return new TaskDTO(
-            task.getId(),
-            task.getTitle(),
-            task.getDescription(),
-            task.getCompleted()
-        );
+    public TaskResponse toResponse(Task task) {
+        return new TaskResponse(
+                task.getId(),
+                task.getTitle(),
+                task.getDescription(),
+                task.isCompleted());
     }
 
-    /**
-     * Converte um DTO de requisição em uma entidade nova.
-     *
-     * <p>O id do DTO é ignorado — quem gera o identificador é o banco. Um {@code completed}
-     * nulo vira {@code false}, já que a coluna correspondente não aceita nulos.</p>
-     */
-    public Task convertToEntity(TaskDTO taskDTO) {
-        Task task = new Task();
-        task.setTitle(taskDTO.getTitle());
-        task.setDescription(taskDTO.getDescription());
-        task.setCompleted(Boolean.TRUE.equals(taskDTO.getCompleted()));
+    public Task toEntity(TaskRequest request) {
+        Task task = new Task(request.title(), request.description());
+        task.setCompleted(Boolean.TRUE.equals(request.completed()));
         return task;
+    }
+
+    public void updateEntity(Task task, TaskRequest request) {
+        task.setTitle(request.title());
+        task.setDescription(request.description());
+        if (request.completed() != null) {
+            task.setCompleted(request.completed());
+        }
     }
 }
