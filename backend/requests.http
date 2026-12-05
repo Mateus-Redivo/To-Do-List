@@ -1,0 +1,42 @@
+### Requisições de exemplo (extensão "REST Client" do VS Code ou cliente HTTP do IntelliJ)
+@api = http://localhost:8080/api/tasks
+
+### Listar
+GET {{api}}
+
+### Buscar por id
+GET {{api}}/1
+
+### Criar
+POST {{api}}
+Content-Type: application/json
+
+{
+  "title": "Estudar Spring Boot",
+  "description": "Completar o tutorial"
+}
+
+### Atualizar
+PUT {{api}}/1
+Content-Type: application/json
+
+{
+  "title": "Estudar Spring Boot 4"
+}
+
+### Concluir / desfazer
+PATCH {{api}}/1/toggle
+
+### Remover
+DELETE {{api}}/1
+
+### Erro de validação (400)
+POST {{api}}
+Content-Type: application/json
+
+{
+  "title": ""
+}
+
+### Tarefa inexistente (404)
+GET {{api}}/9999

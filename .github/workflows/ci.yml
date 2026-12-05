@@ -1,0 +1,86 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main, PropostaMigracao]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: temurin
+          cache: maven
+      - run: chmod +x ./mvnw
+      # Roda os testes (H2 em memória) e confere a cobertura mínima
+      - run: ./mvnw --batch-mode verify
+      - if: always()
+        run: ./mvnw --batch-mode surefire-report:report-only
+      - run: ./mvnw --batch-mode javadoc:javadoc
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorios-backend
+          path: |
+            backend/target/reports/
+            backend/target/site/jacoco/
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  mobile:
+    name: Mobile
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+
+  # Sobe a stack completa e exercita a API contra o MySQL de verdade
+  docker:
+    name: Docker (smoke test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --build --wait --wait-timeout 240
+      - name: CRUD pela web (nginx -> API -> MySQL)
+        run: bash scripts/smoke-test.sh http://localhost:3000
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v

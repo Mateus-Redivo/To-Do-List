@@ -1,31 +1,13 @@
-# Build stage
-FROM node:20-alpine AS builder
-
+# Etapa 1: gera os arquivos estáticos
+FROM node:26-alpine AS build
 WORKDIR /app
-
-# Copy package files
 COPY package*.json ./
-
-# Install dependencies (use install instead of ci to handle version mismatches)
-RUN npm install
-
-# Copy source code
+RUN npm ci
 COPY . .
-
-# Build the app
 RUN npm run build
 
-# Production stage
+# Etapa 2: o nginx serve os arquivos e repassa /api para o backend
 FROM nginx:alpine
-
-# Copy built app to nginx
-COPY --from=builder /app/dist /usr/share/nginx/html
-
-# Copy nginx configuration
-COPY nginx.conf /etc/nginx/nginx.conf
-
-# Expose port 80
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
-
-# Start nginx
-CMD ["nginx", "-g", "daemon off;"]
