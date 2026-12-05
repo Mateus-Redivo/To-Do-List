@@ -1,78 +1,63 @@
-/**
- * Componente de lista de tarefas
- * Renderiza todas as tarefas usando FlatList
- */
+import { ClipboardList } from 'lucide-react-native'
+import type { ReactElement } from 'react'
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { colors, spacing } from '../styles/theme'
+import type { Task } from '../types/task'
+import { TaskItem, type TaskActions } from './TaskItem'
 
-import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
-import TaskItem from './TaskItem';
-import { ListHeader } from './ListHeader';
-import { ListEmpty } from './ListEmpty';
-import { MESSAGES } from '../utils/constants';
-import type { TaskListProps } from '../types';
-import { colors, spacing, typography } from '../styles/theme';
-
-// Cria o componente de cabeçalho da lista
-const createListHeader = (tasksCount: number, completedCount: number) => (
-  <ListHeader tasksCount={tasksCount} completedCount={completedCount} />
-);
-
-// Cria o componente de lista vazia
-const createListEmpty = () => <ListEmpty />;
-
-function TaskList({ tasks, loading, onToggle, onDelete, onEdit }: Readonly<TaskListProps>) {
-  // Calcula quantas tarefas estão concluídas
-  const completedCount = tasks.filter(task => task.completed).length;
-
-  // Exibe indicador de carregamento
-  if (loading) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#3b82f6" />
-        <Text style={styles.loadingText}>{MESSAGES.LOADING}</Text>
-      </View>
-    );
-  }
-
-  return (
-    // Lista otimizada para renderização de tarefas
-    <FlatList
-      style={styles.container}
-      data={tasks} // Array de tarefas
-      keyExtractor={(item) => item.id.toString()} // Chave única para cada item
-      renderItem={({ item }) => (
-        <TaskItem
-          task={item}
-          onToggle={onToggle}
-          onDelete={onDelete}
-          onEdit={onEdit}
-        />
-      )}
-      ListHeaderComponent={createListHeader(tasks.length, completedCount)} // Cabeçalho com contador
-      ListEmptyComponent={createListEmpty()} // Exibido quando não há tarefas
-      showsVerticalScrollIndicator={false} // Remove barra de rolagem
-      keyboardShouldPersistTaps='handled' // Permite tocar nos botões mesmo com teclado aberto
-      keyboardDismissMode='on-drag' // Fecha teclado ao arrastar a lista
-    />
-  );
+interface TaskListProps extends TaskActions {
+  tasks: Task[]
+  loading: boolean
+  onRefresh: () => void
+  /** Conteúdo que rola junto, acima da lista. */
+  header: ReactElement
 }
 
-// Estilos do componente
-const styles = StyleSheet.create({
-  // Container ocupa toda a tela disponível
-  container: {
-    flex: 1,
-  },
-  // Container centralizado para loading
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    marginTop: spacing.md,
-    fontSize: typography.sizes.sm,
-    color: colors.textSecondary,
-  },
-});
+export function TaskList({ tasks, loading, onRefresh, header, ...actions }: TaskListProps) {
+  const completed = tasks.filter((task) => task.completed).length
 
-export default TaskList;
+  return (
+    // A FlatList só desenha os itens visíveis na tela
+    <FlatList
+      data={tasks}
+      keyExtractor={(task) => String(task.id)}
+      renderItem={({ item }) => <TaskItem task={item} {...actions} />}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={<RefreshControl refreshing={false} onRefresh={onRefresh} />}
+      ListHeaderComponent={
+        <>
+          {header}
+          <View style={styles.summary}>
+            <Text style={styles.summaryTitle}>Suas tarefas ({tasks.length})</Text>
+            <Text style={styles.muted}>{completed} concluídas</Text>
+          </View>
+        </>
+      }
+      ListEmptyComponent={
+        loading ? (
+          <ActivityIndicator size="large" color={colors.primary} accessibilityLabel="Carregando tarefas" />
+        ) : (
+          <View style={styles.empty}>
+            <ClipboardList size={48} color={colors.border} />
+            <Text style={styles.summaryTitle}>Nenhuma tarefa encontrada</Text>
+            <Text style={styles.muted}>Adicione sua primeira tarefa acima!</Text>
+          </View>
+        )
+      }
+    />
+  )
+}
+
+const styles = StyleSheet.create({
+  content: { padding: spacing.lg },
+  summary: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  summaryTitle: { fontSize: 18, fontWeight: '600', color: colors.text },
+  muted: { fontSize: 14, color: colors.textMuted },
+  empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
+})

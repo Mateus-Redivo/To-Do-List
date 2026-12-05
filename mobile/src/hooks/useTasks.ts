@@ -1,130 +1,86 @@
-import { useState, useEffect, useCallback } from "react";
-import { MESSAGES } from "../utils/constants";
-import {
-  fetchAllTasks,
-  createTaskRequest,
-  updateTaskRequest,
-  toggleTaskRequest,
-  deleteTaskRequest,
-} from "../services/taskApi";
-import type { Task, TaskFormData, UseTasksReturn } from "../types";
+import { useEffect, useState } from 'react'
+import { taskApi } from '../services/taskApi'
+import type { Task, TaskInput } from '../types/task'
 
-export function useTasks(): UseTasksReturn {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState<boolean>(false);
+function messageOf(error: unknown) {
+  // Sem conexão, o fetch lança TypeError com uma mensagem técnica em inglês
+  if (error instanceof TypeError) return 'Não foi possível conectar à API. Confira o endereço.'
+  return error instanceof Error ? error.message : 'Erro inesperado'
+}
 
-  const clearError = useCallback(() => setError(null), []);
-
-  const fetchTasks = useCallback(
-    async (signal?: AbortSignal): Promise<void> => {
-      setLoading(true);
-      setError(null);
-      try {
-        const data = await fetchAllTasks(signal);
-        setTasks(data);
-      } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
-        setError(MESSAGES.ERROR_LOAD);
-        console.error("Erro:", err);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [],
-  );
-
-  const createTask = useCallback(
-    async (taskData: TaskFormData): Promise<boolean> => {
-      if (!taskData.title.trim()) {
-        setError(MESSAGES.ERROR_EMPTY_TITLE);
-        return false;
-      }
-      setSubmitting(true);
-      setError(null);
-      try {
-        const newTask = await createTaskRequest(taskData);
-        setTasks((prev) => [...prev, newTask]);
-        return true;
-      } catch (err) {
-        setError(err instanceof Error ? err.message : MESSAGES.ERROR_CREATE);
-        console.error("Erro:", err);
-        return false;
-      } finally {
-        setSubmitting(false);
-      }
-    },
-    [],
-  );
-
-  const updateTask = useCallback(
-    async (id: number, taskData: TaskFormData): Promise<boolean> => {
-      if (!taskData.title.trim()) {
-        setError(MESSAGES.ERROR_EMPTY_TITLE);
-        return false;
-      }
-      setSubmitting(true);
-      setError(null);
-      try {
-        const updated = await updateTaskRequest(id, taskData);
-        setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
-        return true;
-      } catch (err) {
-        setError(err instanceof Error ? err.message : MESSAGES.ERROR_UPDATE);
-        console.error("Erro:", err);
-        return false;
-      } finally {
-        setSubmitting(false);
-      }
-    },
-    [],
-  );
-
-  const toggleTask = useCallback(async (id: number): Promise<void> => {
-    setSubmitting(true);
-    setError(null);
-    try {
-      const updated = await toggleTaskRequest(id);
-      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
-    } catch (err) {
-      setError(MESSAGES.ERROR_UPDATE);
-      console.error("Erro:", err);
-    } finally {
-      setSubmitting(false);
-    }
-  }, []);
-
-  const deleteTask = useCallback(async (id: number): Promise<void> => {
-    setSubmitting(true);
-    setError(null);
-    try {
-      await deleteTaskRequest(id);
-      setTasks((prev) => prev.filter((t) => t.id !== id));
-    } catch (err) {
-      setError(MESSAGES.ERROR_DELETE);
-      console.error("Erro:", err);
-    } finally {
-      setSubmitting(false);
-    }
-  }, []);
+/** Estado da lista de tarefas e as ações sobre ela. */
+export function useTasks() {
+  const [tasks, setTasks] = useState<Task[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetchTasks(controller.signal);
-    return () => controller.abort();
-  }, [fetchTasks]);
+    // Cancela a busca se o componente sair da tela antes da resposta
+    const controller = new AbortController()
+
+    taskApi
+      .list(controller.signal)
+      .then(setTasks)
+      .catch((cause) => {
+        if (!controller.signal.aborted) setError(messageOf(cause))
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [])
+
+  /** Executa uma ação e informa se deu certo; em caso de falha, guarda a mensagem. */
+  async function run(action: () => Promise<void>) {
+    setError(null)
+    try {
+      await action()
+      return true
+    } catch (cause) {
+      setError(messageOf(cause))
+      return false
+    }
+  }
+
+  // Depois de cada ação atualizamos só o item alterado, sem buscar a lista inteira de novo
+  function replace(updated: Task) {
+    setTasks((current) => current.map((task) => (task.id === updated.id ? updated : task)))
+  }
+
+  /** Busca a lista de novo (gesto de puxar para atualizar). */
+  async function refresh() {
+    setLoading(true)
+    await run(async () => setTasks(await taskApi.list()))
+    setLoading(false)
+  }
+
+  const createTask = (input: TaskInput) =>
+    run(async () => {
+      const created = await taskApi.create(input)
+      setTasks((current) => [...current, created])
+    })
+
+  const updateTask = (id: number, input: TaskInput) =>
+    run(async () => replace(await taskApi.update(id, input)))
+
+  const toggleTask = (id: number) => run(async () => replace(await taskApi.toggle(id)))
+
+  const deleteTask = (id: number) =>
+    run(async () => {
+      await taskApi.remove(id)
+      setTasks((current) => current.filter((task) => task.id !== id))
+    })
 
   return {
     tasks,
     loading,
     error,
-    submitting,
-    clearError,
+    clearError: () => setError(null),
+    refresh,
     createTask,
     updateTask,
     toggleTask,
     deleteTask,
-    fetchTasks,
-  };
+  }
 }

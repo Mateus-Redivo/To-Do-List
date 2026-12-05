@@ -1,147 +1,89 @@
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import type { TaskItemProps } from '../types';
-import { colors, spacing, typography, borderRadius } from '../styles/theme';
+import { Check, Pencil, Trash2, Undo2 } from 'lucide-react-native'
+import { useState } from 'react'
+import { Alert, Platform, StyleSheet, Text, View } from 'react-native'
+import { colors, radius, spacing } from '../styles/theme'
+import type { Task, TaskInput } from '../types/task'
+import { TaskForm } from './TaskForm'
+import { Button } from './ui/Button'
 
-function TaskItem({ task, onToggle, onDelete, onEdit }: Readonly<TaskItemProps>) {
-  return (
-    // Card da tarefa
-    <View style={[styles.container, task.completed && styles.completed]}>
-      {/* Área de conteúdo da tarefa */}
-      <View style={styles.content}>
-        {/* Título com estilo riscado se completado */}
-        <Text style={[styles.title, task.completed && styles.titleCompleted]}>
-          {task.title}
-        </Text>
-        {/* Descrição opcional */}
-        {task.description ? (
-          <Text style={[styles.description, task.completed && styles.descriptionCompleted]}>
-            {task.description}
-          </Text>
-        ) : null}
-      </View>
-      
-      {/* Área de botões de ação */}
-      <View style={styles.actions}>
-        {/* Botão para editar */}
-        <TouchableOpacity
-          onPress={() => onEdit(task.id)}
-          style={[styles.button, styles.editButton]}
-        >
-          <Text style={styles.buttonText}>Editar</Text>
-        </TouchableOpacity>
-        
-        {/* Botão para concluir ou desfazer */}
-        <TouchableOpacity
-          onPress={() => onToggle(task.id)}
-          style={[styles.button, task.completed ? styles.undoButton : styles.completeButton]}
-        >
-          <Text style={styles.buttonText}>
-            {task.completed ? "Desfazer" : "Concluir"}
-          </Text>
-        </TouchableOpacity>
-        
-        {/* Botão para remover tarefa */}
-        <TouchableOpacity
-          onPress={() => {
-            Alert.alert(
-              'Confirmar exclusão',
-              'Tem certeza que deseja remover esta tarefa?',
-              [
-                {
-                  text: 'Cancelar',
-                  style: 'cancel'
-                },
-                {
-                  text: 'Remover',
-                  style: 'destructive',
-                  onPress: () => onDelete(task.id)
-                }
-              ]
-            );
-          }}
-          style={[styles.button, styles.deleteButton]}
-        >
-          <Text style={styles.buttonText}>Remover</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-    // Fim do card da tarefa
-  );
+export interface TaskActions {
+  onUpdate: (id: number, input: TaskInput) => Promise<boolean>
+  onToggle: (id: number) => void
+  onDelete: (id: number) => void
 }
 
-// Estilos do componente
-const styles = StyleSheet.create({
-  // Card da tarefa com borda colorida à esquerda
-  container: {
-    backgroundColor: colors.surface,
-    padding: spacing.lg,
-    borderRadius: borderRadius.lg,
-    marginBottom: spacing.md,
-    borderLeftWidth: 4,
-    borderLeftColor: colors.primary,
-  },
-  // Estilo quando tarefa está concluída
-  completed: {
-    borderLeftColor: colors.success,
-    opacity: 0.7,
-  },
-  // Container do conteúdo textual
-  content: {
-    marginBottom: spacing.md,
-  },
-  // Título da tarefa
-  title: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-    color: colors.text,
-  },
-  // Título riscado quando completado
-  titleCompleted: {
-    textDecorationLine: 'line-through',
-    color: colors.textSecondary,
-  },
-  // Descrição opcional
-  description: {
-    fontSize: typography.sizes.sm,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-  },
-  descriptionCompleted: {
-    textDecorationLine: 'line-through',
-  },
-  // Container dos botões de ação
-  actions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  // Estilo base dos botões
-  button: {
-    flex: 1,
-    padding: spacing.sm + spacing.xs / 2,
-    borderRadius: borderRadius.md,
-    alignItems: 'center',
-  },
-  // Botão azul para editar
-  editButton: {
-    backgroundColor: colors.primary,
-  },
-  // Botão verde para concluir
-  completeButton: {
-    backgroundColor: colors.success,
-  },
-  // Botão laranja para desfazer
-  undoButton: {
-    backgroundColor: colors.warning,
-  },
-  // Botão vermelho para remover
-  deleteButton: {
-    backgroundColor: colors.danger,
-  },
-  buttonText: {
-    color: colors.white,
-    fontSize: typography.sizes.sm,
-    fontWeight: typography.weights.semibold,
-  },
-});
+function confirmRemoval(onConfirm: () => void) {
+  const question = 'Tem certeza que deseja remover esta tarefa?'
 
-export default TaskItem;
+  // O Alert com botões não funciona no navegador
+  if (Platform.OS === 'web') {
+    if (window.confirm(question)) onConfirm()
+    return
+  }
+
+  Alert.alert('Confirmar exclusão', question, [
+    { text: 'Cancelar', style: 'cancel' },
+    { text: 'Remover', style: 'destructive', onPress: onConfirm },
+  ])
+}
+
+export function TaskItem({ task, onUpdate, onToggle, onDelete }: TaskActions & { task: Task }) {
+  const [editing, setEditing] = useState(false)
+
+  async function handleUpdate(input: TaskInput) {
+    const saved = await onUpdate(task.id, input)
+    if (saved) setEditing(false)
+    return saved
+  }
+
+  if (editing) {
+    return (
+      <View style={styles.card}>
+        <TaskForm
+          initialValues={{ title: task.title, description: task.description ?? '' }}
+          onSubmit={handleUpdate}
+          onCancel={() => setEditing(false)}
+        />
+      </View>
+    )
+  }
+
+  return (
+    <View style={[styles.card, task.completed && styles.completed]}>
+      <Text style={[styles.title, task.completed && styles.titleCompleted]}>{task.title}</Text>
+      {!!task.description && <Text style={styles.description}>{task.description}</Text>}
+
+      <View style={styles.actions}>
+        <Button icon={Pencil} label="Editar" variant="edit" iconOnly onPress={() => setEditing(true)} />
+        <Button
+          icon={task.completed ? Undo2 : Check}
+          label={task.completed ? 'Desfazer conclusão' : 'Concluir'}
+          variant={task.completed ? 'warning' : 'success'}
+          iconOnly
+          onPress={() => onToggle(task.id)}
+        />
+        <Button
+          icon={Trash2}
+          label="Remover"
+          variant="danger"
+          iconOnly
+          onPress={() => confirmRemoval(() => onDelete(task.id))}
+        />
+      </View>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  completed: { backgroundColor: '#f0fdf4' },
+  title: { fontSize: 17, fontWeight: '600', color: colors.text },
+  titleCompleted: { color: colors.green, textDecorationLine: 'line-through' },
+  description: { marginTop: spacing.xs, fontSize: 14, color: colors.textMuted },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, marginTop: spacing.md },
+})

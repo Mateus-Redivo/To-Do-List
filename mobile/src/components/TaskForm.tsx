@@ -1,161 +1,90 @@
-/**
- * Componente de formulário de tarefas
- * Permite criar novas tarefas com título e descrição
- */
+import { Plus, Save, X } from 'lucide-react-native'
+import { useState } from 'react'
+import { StyleSheet, Text, TextInput, View } from 'react-native'
+import { colors, radius, spacing } from '../styles/theme'
+import type { TaskInput } from '../types/task'
+import { Button } from './ui/Button'
 
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
-import type { TaskFormProps } from '../types';
-import { colors, spacing, typography, borderRadius, shadows } from '../styles/theme';
-
-function TaskForm({ 
-  form, 
-  onSubmit, 
-  onChange, 
-  submitting = false,
-  editingTaskId = null,
-  onCancelEdit
-}: Readonly<TaskFormProps>) {
-  return (
-    // Container principal do formulário com sombra
-    <View style={styles.container}>
-      <Text style={styles.title}>
-        {editingTaskId === null ? 'Adicionar Nova Tarefa' : 'Editar Tarefa'}
-      </Text>
-      
-      {/* Campo de título (obrigatório) */}
-      <View style={styles.formGroup}>
-        <Text style={styles.label}>Título</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Digite o título da tarefa..."
-          value={form.title}
-          onChangeText={(text) => onChange('title', text)} // Atualiza estado
-          editable={!submitting} // Desabilita durante envio
-        />
-      </View>
-      
-      {/* Campo de descrição (opcional) */}
-      <View style={styles.formGroup}>
-        <Text style={styles.label}>Descrição</Text>
-        <TextInput
-          style={[styles.input, styles.textarea]}
-          placeholder="Adicione uma descrição (opcional)..."
-          value={form.description}
-          onChangeText={(text) => onChange('description', text)}
-          multiline // Permite múltiplas linhas
-          numberOfLines={3} // Altura inicial
-          editable={!submitting} // Desabilita durante envio
-        />
-      </View>
-      
-      {/* Botões de ação */}
-      {editingTaskId === null ? (
-        // Modo criação - mostra apenas botão Adicionar
-        <TouchableOpacity
-          style={[styles.button, (submitting || !form.title.trim()) && styles.buttonDisabled]}
-          onPress={onSubmit}
-          disabled={submitting || !form.title.trim()}
-        >
-          <Text style={styles.buttonText}>
-            {submitting ? "Adicionando..." : "Adicionar Tarefa"}
-          </Text>
-        </TouchableOpacity>
-      ) : (
-        // Modo edição - mostra botões Salvar e Cancelar lado a lado
-        <View style={styles.buttonRow}>
-          <TouchableOpacity
-            style={[styles.button, styles.cancelButton]}
-            onPress={onCancelEdit}
-          >
-            <Text style={styles.buttonText}>Cancelar</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity
-            style={[styles.button, styles.saveButton, (submitting || !form.title.trim()) && styles.buttonDisabled]}
-            onPress={onSubmit}
-            disabled={submitting || !form.title.trim()}
-          >
-            <Text style={styles.buttonText}>
-              {submitting ? "Salvando..." : "Salvar Alterações"}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    </View>
-  );
+interface TaskFormProps {
+  /** Devolve true se a tarefa foi salva. */
+  onSubmit: (input: TaskInput) => Promise<boolean>
+  initialValues?: TaskInput
+  /** Quando informado, o formulário está no modo de edição. */
+  onCancel?: () => void
 }
 
-// Estilos do componente
+const emptyTask: TaskInput = { title: '', description: '' }
+
+/** Usado tanto para criar quanto para editar. */
+export function TaskForm({ onSubmit, initialValues = emptyTask, onCancel }: TaskFormProps) {
+  const [values, setValues] = useState(initialValues)
+  const [saving, setSaving] = useState(false)
+  const editing = onCancel !== undefined
+
+  async function handleSubmit() {
+    setSaving(true)
+    const saved = await onSubmit(values)
+    setSaving(false)
+    if (saved && !editing) setValues(emptyTask)
+  }
+
+  return (
+    <View style={styles.form}>
+      <Text style={styles.label}>Título</Text>
+      <TextInput
+        accessibilityLabel="Título"
+        style={styles.input}
+        placeholder="Digite o título da tarefa..."
+        placeholderTextColor={colors.textMuted}
+        maxLength={100}
+        value={values.title}
+        onChangeText={(title) => setValues({ ...values, title })}
+        autoFocus={editing}
+        editable={!saving}
+      />
+
+      <Text style={styles.label}>Descrição</Text>
+      <TextInput
+        accessibilityLabel="Descrição"
+        style={[styles.input, styles.textarea]}
+        placeholder="Adicione uma descrição (opcional)..."
+        placeholderTextColor={colors.textMuted}
+        maxLength={500}
+        multiline
+        value={values.description}
+        onChangeText={(description) => setValues({ ...values, description })}
+        editable={!saving}
+      />
+
+      <View style={styles.actions}>
+        <Button
+          icon={editing ? Save : Plus}
+          label={saving ? 'Salvando...' : editing ? 'Salvar' : 'Adicionar tarefa'}
+          onPress={handleSubmit}
+          disabled={saving || !values.title.trim()}
+          style={styles.submit}
+        />
+        {onCancel && (
+          <Button icon={X} label="Cancelar" variant="secondary" onPress={onCancel} disabled={saving} />
+        )}
+      </View>
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
-  // Card branco com sombra
-  container: {
-    backgroundColor: colors.surface,
-    padding: spacing.lg,
-    borderRadius: borderRadius.lg,
-    marginBottom: spacing.lg,
-    ...shadows.md,
-  },
-  title: {
-    fontSize: typography.sizes.lg,
-    fontWeight: typography.weights.bold,
-    marginBottom: spacing.lg,
-    color: colors.text,
-  },
-  formGroup: {
-    marginBottom: spacing.lg,
-  },
-  // Label dos campos
-  label: {
-    fontSize: typography.sizes.sm,
-    fontWeight: typography.weights.semibold,
-    marginBottom: spacing.sm,
-    color: colors.gray700,
-  },
-  // Campo de entrada padrão
+  form: { gap: spacing.sm },
+  label: { fontSize: 14, fontWeight: '500', color: colors.text },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: borderRadius.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
     padding: spacing.md,
-    fontSize: typography.sizes.md,
+    fontSize: 16,
     color: colors.text,
   },
-  // Estilo adicional para área de texto
-  textarea: {
-    minHeight: 80,
-    textAlignVertical: 'top', // Alinha texto no topo
-  },
-  // Botão principal azul
-  button: {
-    backgroundColor: colors.primary,
-    padding: spacing.sm + spacing.xs,
-    borderRadius: borderRadius.md,
-    alignItems: 'center',
-  },
-  // Botão desabilitado (mais claro)
-  buttonDisabled: {
-    backgroundColor: colors.primaryLight,
-  },
-  buttonText: {
-    color: colors.white,
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-  },
-  // Container para botões lado a lado
-  buttonRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  // Botão de cancelar (cinza)
-  cancelButton: {
-    flex: 1,
-    backgroundColor: colors.gray500,
-  },
-  // Botão de salvar (azul)
-  saveButton: {
-    flex: 1,
-    backgroundColor: colors.primary,
-  },
-});
-
-export default TaskForm;
+  textarea: { minHeight: 80, textAlignVertical: 'top' },
+  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
+  submit: { flex: 1 },
+})

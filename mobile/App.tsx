@@ -1,91 +1,53 @@
-import { View, StyleSheet, StatusBar } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { useState } from 'react';
-import TaskHeader from './src/components/TaskHeader';
-import TaskForm from './src/components/TaskForm';
-import TaskList from './src/components/TaskList';
-import ErrorMessage from './src/components/ErrorMessage';
-import { useTasks } from './src/hooks/useTasks';
-import type { TaskFormData } from './src/types';
+import { StatusBar } from 'expo-status-bar'
+import { KeyboardAvoidingView, StyleSheet, View } from 'react-native'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
+import { ErrorMessage } from './src/components/ErrorMessage'
+import { TaskForm } from './src/components/TaskForm'
+import { TaskHeader } from './src/components/TaskHeader'
+import { TaskList } from './src/components/TaskList'
+import { useTasks } from './src/hooks/useTasks'
+import { colors, radius, spacing } from './src/styles/theme'
 
 export default function App() {
-  const [form, setForm] = useState<TaskFormData>({ title: "", description: "" });
-  const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
-  const { tasks, loading, error, submitting, clearError, createTask, updateTask, toggleTask, deleteTask } = useTasks();
-
-  function handleChange(field: string, value: string) {
-    setForm({ ...form, [field]: value });
-  }
-
-  async function handleSubmit() {
-    let success = false;
-    
-    if (editingTaskId === null) {
-      success = await createTask(form);
-    } else {
-      success = await updateTask(editingTaskId, form);
-    }
-    
-    if (success) {
-      setForm({ title: "", description: "" });
-      setEditingTaskId(null);
-    }
-  }
-
-  function handleStartEdit(taskId: number) {
-    const task = tasks.find(t => t.id === taskId);
-    if (task) {
-      setForm({ 
-        title: task.title || "", 
-        description: task.description || "" 
-      });
-      setEditingTaskId(taskId);
-    }
-  }
-
-  function handleCancelEdit() {
-    setForm({ title: "", description: "" });
-    setEditingTaskId(null);
-  }
+  const { tasks, loading, error, clearError, refresh, createTask, updateTask, toggleTask, deleteTask } =
+    useTasks()
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.container} edges={['top']}>
-        <StatusBar barStyle="dark-content" />
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <StatusBar style="light" />
         <TaskHeader />
-        
-        <View style={styles.content}>
-          {error && <ErrorMessage error={error} onDismiss={clearError} />}
-          
-          <TaskForm
-            form={form}
-            onSubmit={handleSubmit}
-            onChange={handleChange}
-            submitting={submitting}
-            editingTaskId={editingTaskId}
-            onCancelEdit={handleCancelEdit}
-          />
-          
+
+        {/* Evita que o teclado cubra os campos */}
+        <KeyboardAvoidingView style={styles.body} behavior="padding">
+          {error && <ErrorMessage message={error} onDismiss={clearError} />}
+
           <TaskList
             tasks={tasks}
             loading={loading}
+            onRefresh={refresh}
+            onUpdate={updateTask}
             onToggle={toggleTask}
             onDelete={deleteTask}
-            onEdit={handleStartEdit}
+            header={
+              <View style={styles.newTask}>
+                <TaskForm onSubmit={createTask} />
+              </View>
+            }
           />
-        </View>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </SafeAreaProvider>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f3f4f6',
+  safeArea: { flex: 1, backgroundColor: colors.primary },
+  body: { flex: 1, backgroundColor: colors.background },
+  newTask: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.xl,
   },
-  content: {
-    flex: 1,
-    padding: 16,
-  },
-});
+})

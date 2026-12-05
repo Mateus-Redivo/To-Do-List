@@ -1,54 +1,41 @@
-import { API_URL } from '../utils/constants';
-import type { Task, TaskFormData } from '../types';
+import { API_URL } from '../config'
+import type { ApiProblem, Task, TaskInput } from '../types/task'
 
-async function extractErrorMessage(response: Response, fallback: string): Promise<string> {
-  try {
-    const data = await response.json();
-    return data.error || fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-export async function fetchAllTasks(signal?: AbortSignal): Promise<Task[]> {
-  const response = await fetch(API_URL, { signal });
-  if (!response.ok) throw new Error('Erro ao carregar tarefas');
-  return response.json();
-}
-
-export async function createTaskRequest(taskData: TaskFormData): Promise<Task> {
-  const response = await fetch(API_URL, {
-    method: 'POST',
+/** Único ponto que fala HTTP: faz a chamada e transforma erros em Error com mensagem legível. */
+async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const response = await fetch(url, {
+    ...options,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...taskData, completed: false }),
-  });
+  })
+
+  // O fetch não lança erro para status 4xx e 5xx: é preciso conferir
   if (!response.ok) {
-    const message = await extractErrorMessage(response, 'Erro ao criar tarefa');
-    throw new Error(message);
+    throw new Error(await readErrorMessage(response))
   }
-  return response.json();
+
+  // 204 No Content não tem corpo
+  return response.status === 204 ? (undefined as T) : response.json()
 }
 
-export async function updateTaskRequest(id: number, taskData: TaskFormData): Promise<Task> {
-  const response = await fetch(`${API_URL}/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(taskData),
-  });
-  if (!response.ok) {
-    const message = await extractErrorMessage(response, 'Erro ao atualizar tarefa');
-    throw new Error(message);
+async function readErrorMessage(response: Response): Promise<string> {
+  const problem: ApiProblem = await response.json().catch(() => ({}))
+
+  if (problem.errors) {
+    return Object.values(problem.errors).join('. ')
   }
-  return response.json();
+  return problem.detail ?? 'Não foi possível falar com a API. O servidor está rodando?'
 }
 
-export async function toggleTaskRequest(id: number): Promise<Task> {
-  const response = await fetch(`${API_URL}/${id}/toggle`, { method: 'PATCH' });
-  if (!response.ok) throw new Error('Erro ao alternar tarefa');
-  return response.json();
-}
+export const taskApi = {
+  list: (signal?: AbortSignal) => request<Task[]>(API_URL, { signal }),
 
-export async function deleteTaskRequest(id: number): Promise<void> {
-  const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
-  if (!response.ok) throw new Error('Erro ao remover tarefa');
+  create: (input: TaskInput) =>
+    request<Task>(API_URL, { method: 'POST', body: JSON.stringify(input) }),
+
+  update: (id: number, input: TaskInput) =>
+    request<Task>(`${API_URL}/${id}`, { method: 'PUT', body: JSON.stringify(input) }),
+
+  toggle: (id: number) => request<Task>(`${API_URL}/${id}/toggle`, { method: 'PATCH' }),
+
+  remove: (id: number) => request<void>(`${API_URL}/${id}`, { method: 'DELETE' }),
 }

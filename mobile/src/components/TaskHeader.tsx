@@ -1,39 +1,17 @@
-/**
- * Componente de cabeçalho principal
- * Exibe título e descrição da aplicação
- */
+import { StyleSheet, Text, View } from 'react-native'
+import { colors, spacing } from '../styles/theme'
 
-import { Text, View, StyleSheet } from "react-native";
-import { colors, spacing, typography } from "../styles/theme";
-
-function TaskHeader() {
+export function TaskHeader() {
   return (
-    <View style={styles.taskHeader}>
-      <Text style={styles.textHeader}>Lista de Tarefas</Text>
-      <Text style={styles.textSubtitle}>
-        Organize suas atividades de forma simples e eficiente
-      </Text>
+    <View style={styles.header}>
+      <Text style={styles.title}>Lista de Tarefas</Text>
+      <Text style={styles.subtitle}>Organize suas atividades de forma simples e eficiente</Text>
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
-  taskHeader: {
-    backgroundColor: colors.primary,
-    padding: spacing.lg,
-    paddingTop: spacing.xl * 1.5,
-  },
-  textHeader: {
-    color: colors.white,
-    fontSize: typography.sizes.xxl,
-    fontWeight: typography.weights.bold,
-  },
-  textSubtitle: {
-    color: colors.white,
-    fontSize: typography.sizes.md,
-    marginTop: spacing.sm,
-    opacity: 0.9,
-  },
-});
-
-export default TaskHeader;
+  header: { backgroundColor: colors.primary, padding: spacing.lg },
+  title: { fontSize: 24, fontWeight: '700', color: colors.surface },
+  subtitle: { marginTop: spacing.xs, fontSize: 14, color: colors.surface },
+})
