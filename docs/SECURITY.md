@@ -4,8 +4,8 @@
 
 | Versão | Suportada |
 | ------ | --------- |
-| 1.0.x  | Sim       |
-| < 1.0  | Não       |
+| 2.0.x  | Sim       |
+| < 2.0  | Não       |
 
 ## Reportando uma Vulnerabilidade
 

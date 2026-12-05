@@ -5,7 +5,34 @@ Todas as mudanças notáveis no projeto TODO List serão documentadas neste arqu
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não Lançado]
+## [2.0.0] - 2026-12-05
+
+### Alterado
+
+- Java 25, Spring Boot 4.2, MySQL 9.7, React 19.3, Vite 8, TypeScript 6, Expo SDK 58
+- Backend reescrito para leitura: records, exceção de "não encontrado", Swagger em interface
+- Erros no formato `ProblemDetail`; DTO único dividido em `TaskRequest` e `TaskResponse`
+- Banco criado por migrations do Flyway; `@Version` na entidade
+- Web em Tailwind CSS 4 com ícones Lucide; web e mobile com a mesma organização
+- Documentação reescrita e trilha de aulas em `docs/aulas/`
+
+### Corrigido
+
+- Rota inexistente e `Content-Type` errado retornavam 500
+- Mensagens de validação não apareciam na web nem no mobile
+- Lista da web piscava a cada ação; botão do mobile mostrava "Adicionando..." ao concluir
+- Texto verde no mobile e `API_URL` ignorada
+- `.env.example` incompleto
+
+### Removido
+
+- Serviço de testes em Docker, `wait-for-mysql.sh` e coleção do Postman
+
+### Atenção
+
+- O banco usa um volume novo (`mysql9_data`). Os dados do MySQL 8.0 não são migrados
+
+## [Anterior]
 
 ### Corrigido
 

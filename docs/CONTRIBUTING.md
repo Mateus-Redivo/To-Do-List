@@ -38,11 +38,9 @@ git checkout -b fix/issue-123
 #### Antes de fazer commit
 
 ```bash
-# Execute os testes do backend
-cd backend && ./mvnw test
-
-# Execute com Docker
-docker-compose up -d
+cd backend && ./mvnw verify
+cd frontend && npm run lint && npm test && npm run build
+cd mobile && npm run typecheck
 ```
 
 ### 4. Padrões de Commit
@@ -71,15 +69,15 @@ Então crie um Pull Request no GitHub preenchendo o template.
 ### Testes Java (Backend)
 
 - **Localização:** `backend/src/test/java/`
-- **Executar:** `cd backend && ./mvnw test`
-- **Cobertura mínima:** 75%
+- **Executar:** `cd backend && ./mvnw verify`
+- **Cobertura mínima:** 80%
 
 ### Testes Docker
 
 ```bash
-docker-compose up -d
+docker compose up -d --build
 # Verifique os health checks
-docker-compose ps
+docker compose ps
 ```
 
 ## Estilo de Código
@@ -87,7 +85,8 @@ docker-compose ps
 ### Java
 
 - Siga as convenções de nomenclatura Java
-- Adicione JavaDoc para métodos públicos
+- Comente o porquê quando o código não for óbvio
+- Sem Lombok nem MapStruct (projeto didático)
 - Comprimento máximo de linha: 120 caracteres
 - Use Bean Validation para validações
 

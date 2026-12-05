@@ -1,5 +1,18 @@
 # Plano de revisão, atualização e refatoração didática
 
+## Situação: implementado na branch `PropostaMigracao`
+
+O restante deste documento é o plano original, mantido como registro do diagnóstico. Diferenças na
+execução:
+
+- Os 10 problemas da seção 2 foram corrigidos.
+- A API passou para a versão 2.0.0; os testes foram reescritos (não são mais os 54 originais).
+- O mobile edita a tarefa no próprio item, como a web, e usa `StyleSheet`.
+- Web e mobile não têm `createListHeader`, `ListEmpty` nem rodapé.
+- `docker compose` funciona sem `.env`; o MySQL 9.7 usa um volume novo (`mysql9_data`).
+- Não foram criadas tags por aula: a branch tem o resultado final, e a trilha está em `docs/aulas/`.
+- Não testado: app em emulador ou aparelho, Expo Go e o CI no GitHub.
+
 Revisão feita em 05/12/2026 sobre o commit `0ea7e0e`. **Nenhum código do projeto foi alterado**; os
 testes e a migração experimental rodaram em cópias fora do repositório.
 
