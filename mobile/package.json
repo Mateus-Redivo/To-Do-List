@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "dotenv": "^17.2.3",
-    "expo": "^54.0.32",
+    "expo": "^58.1.2",
     "expo-constants": "^18.0.13",
     "expo-status-bar": "~3.0.9",
     "react": "19.1.0",
