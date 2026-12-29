@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.2.0</version>
+		<version>4.2.1</version>
 		<relativePath/>
 	</parent>
 	<groupId>com.todolist</groupId>
@@ -16,12 +16,12 @@
 
 	<properties>
 		<java.version>25</java.version>
-		<springdoc.version>3.2.1</springdoc.version>
+		<springdoc.version>3.3.1</springdoc.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<!-- Cobertura mínima exigida por 'mvn verify' -->
 		<jacoco.coverage.minimum>0.80</jacoco.coverage.minimum>
-		<maven-javadoc-plugin.version>3.11.2</maven-javadoc-plugin.version>
-		<maven-surefire-report-plugin.version>3.5.2</maven-surefire-report-plugin.version>
+		<maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+		<maven-surefire-report-plugin.version>3.7.0</maven-surefire-report-plugin.version>
 	</properties>
 
 	<dependencies>
