@@ -5,6 +5,13 @@ Todas as mudanças notáveis no projeto TODO List serão documentadas neste arqu
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## Branch `todolist-typescript` - 2026-12-29
+
+- Backend reescrito em Node 26 e TypeScript 7 (Express, Prisma, Zod, Vitest)
+- Mesmas rotas, respostas e tabela da versão em Java; web e mobile não mudaram
+- Saúde da API em `/health`; volume do banco separado (`mysql_ts_data`)
+- Aulas 1 a 5 reescritas para Node
+
 ## [2.0.0] - 2026-12-05
 
 ### Alterado

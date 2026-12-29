@@ -1,25 +1,30 @@
-# Aula 2 — Docker, MySQL, JPA e Flyway
+# Aula 2 — Docker, MySQL, Prisma e migrations
 
 **Objetivo:** guardar as tarefas em um banco de verdade.
 
 ## Conceitos
 - Container, imagem, porta e volume.
 - Tabela, chave primária e SQL.
-- Entidade JPA (`@Entity`, `@Id`, `@GeneratedValue`, `@Column`).
+- ORM: o `model` do Prisma e o cliente gerado a partir dele.
 - Migration: o histórico versionado do banco.
+- `Promise`, `async` e `await`: o banco responde depois.
 
 ## Passo a passo
 1. `docker compose up -d database`.
-2. Adicionar JPA, MySQL e Flyway ao `pom.xml`.
-3. Escrever `V1__criar_tabela_tasks.sql`.
-4. Criar a entidade `Task` e a interface `TaskRepository`.
-5. Trocar a lista em memória pelo repository.
+2. `npm install prisma@7 @prisma/client@7 @prisma/adapter-mariadb@7`.
+3. Escrever o `model Task` em `prisma/schema.prisma` e o `prisma.config.ts`.
+4. `npm run migrate:dev -- --name criar_tabela_tasks` e ler o SQL criado.
+5. `npm run generate` e trocar o array pelo `prisma.task`.
+
+O `migrate:dev` precisa de um usuário que possa criar bancos. Em aula, use no `backend/.env`:
+`DATABASE_URL=mysql://root:root_password@localhost:3406/todolist_db`.
 
 ## Exercício
-Criar `V2__adicionar_data_de_criacao.sql` e o campo correspondente na entidade.
+Adicionar `createdAt DateTime @default(now())` e gerar a migration.
 
 ## Erros comuns
 - Editar uma migration já aplicada (erro de checksum).
-- Coluna e entidade divergentes: `ddl-auto=validate` aponta na inicialização.
+- Mudar o `schema.prisma` e esquecer o `npm run generate`.
+- Esquecer o `await`: a resposta sai como `{}`.
 
-**Referência:** `model/Task.java`, `repository/TaskRepository.java`, `db/migration/`.
+**Referência:** `prisma/`, `repository/PrismaTaskRepository.ts`.

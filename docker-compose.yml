@@ -13,7 +13,7 @@ services:
     ports:
       - "3406:3306" # porta do seu computador : porta do container
     volumes:
-      - mysql9_data:/var/lib/mysql
+      - mysql_ts_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
       interval: 10s
@@ -29,13 +29,11 @@ services:
         condition: service_healthy
     environment:
       # Dentro do Docker o banco é acessado pelo nome do serviço, e não por localhost
-      SPRING_DATASOURCE_URL: jdbc:mysql://database:3306/${MYSQL_DATABASE:-todolist_db}?allowPublicKeyRetrieval=true&useSSL=false
-      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-todolist_user}
-      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-todolist_password}
+      DATABASE_URL: mysql://${MYSQL_USER:-todolist_user}:${MYSQL_PASSWORD:-todolist_password}@database:3306/${MYSQL_DATABASE:-todolist_db}
     ports:
       - "8080:8080"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -51,4 +49,4 @@ services:
       - "3000:80"
 
 volumes:
-  mysql9_data:
+  mysql_ts_data:

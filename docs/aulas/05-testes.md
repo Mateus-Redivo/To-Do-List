@@ -3,13 +3,13 @@
 **Objetivo:** provar que o código funciona e continuar provando.
 
 ## Conceitos
-Ver [Testes](../TESTS.md): unitário, mock, fatia web, fatia JPA e integração.
+Ver [Testes](../TESTS.md): unitário, mock e teste da API.
 
 ## Passo a passo
-1. Testar o mapper (sem Spring).
-2. Testar o service com o repository simulado.
-3. Testar o controller com `@WebMvcTest`.
-4. Rodar `./mvnw verify` e abrir o relatório de cobertura.
+1. Testar o mapper (sem Express e sem banco).
+2. Testar o service com o repository simulado (`vi.fn`).
+3. Testar a API com Supertest e o repository em memória.
+4. Rodar `npm run verify` e ler o relatório de cobertura.
 
 ## Exercício
 Escrever o teste do endpoint criado na aula 3.

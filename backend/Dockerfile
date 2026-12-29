@@ -1,19 +1,15 @@
-# Etapa 1: compila o projeto
-FROM maven:3.9-eclipse-temurin-25 AS build
+FROM node:26-alpine
 WORKDIR /app
-# Copiar o pom.xml antes do código aproveita o cache: as dependências só baixam quando ele muda
-COPY pom.xml .
-RUN mvn -B dependency:go-offline
+# Copiar as dependências antes do código aproveita o cache do Docker
+COPY package.json package-lock.json ./
+COPY prisma ./prisma
+COPY prisma.config.ts ./
+COPY src/config/env.ts ./src/config/env.ts
+RUN npm ci --omit=dev
 COPY src ./src
-RUN mvn -B clean package -DskipTests
-
-# Etapa 2: imagem final, só com o Java e o .jar
-FROM eclipse-temurin:25-jre
-# curl é usado pelo healthcheck do docker-compose
-RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-RUN useradd --system app
-USER app
-COPY --from=build /app/target/*.jar app.jar
+# O código foi copiado depois: gera o cliente do Prisma de novo
+RUN npx prisma generate
+USER node
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# O Node 26 executa TypeScript direto, sem etapa de compilação
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node src/server.ts"]

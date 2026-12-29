@@ -52,9 +52,9 @@ Por favor, **não** reporte vulnerabilidades de segurança através de issues p�
 
 O TODO List implementa as seguintes medidas de segurança:
 
-- **Validação de Entrada:** Bean Validation no Java
+- **Validação de Entrada:** Schemas Zod na API
 - **Tratamento de Erros:** Manipuladores de exceção que não expõem detalhes internos
-- **JPA/Hibernate:** Proteção contra SQL Injection
+- **Prisma:** Proteção contra SQL Injection
 - **Docker:** Imagens baseadas em versões oficiais e atualizadas
 - **Sem Hardcode:** Todas as credenciais devem ser via variáveis de ambiente
 - **CORS:** Configuração apropriada para comunicação frontend-backend

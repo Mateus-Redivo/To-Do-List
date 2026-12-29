@@ -38,7 +38,7 @@ git checkout -b fix/issue-123
 #### Antes de fazer commit
 
 ```bash
-cd backend && ./mvnw verify
+cd backend && npm run verify
 cd frontend && npm run lint && npm test && npm run build
 cd mobile && npm run typecheck
 ```
@@ -66,10 +66,10 @@ Então crie um Pull Request no GitHub preenchendo o template.
 
 ## Requisitos de Testes
 
-### Testes Java (Backend)
+### Testes do backend
 
-- **Localização:** `backend/src/test/java/`
-- **Executar:** `cd backend && ./mvnw verify`
+- **Localização:** `backend/test/`
+- **Executar:** `cd backend && npm run verify`
 - **Cobertura mínima:** 80%
 
 ### Testes Docker
@@ -82,13 +82,12 @@ docker compose ps
 
 ## Estilo de Código
 
-### Java
+### Backend (Node + TypeScript)
 
-- Siga as convenções de nomenclatura Java
+- Siga a divisão em camadas
 - Comente o porquê quando o código não for óbvio
-- Sem Lombok nem MapStruct (projeto didático)
-- Comprimento máximo de linha: 120 caracteres
-- Use Bean Validation para validações
+- Valide com Zod tudo o que vem de fora
+- Comprimento máximo de linha: 100 caracteres
 
 ### TypeScript/React
 
@@ -116,7 +115,6 @@ Ao reportar bugs, inclua:
 - Detalhes do ambiente:
   - Sistema operacional
   - Versão do Docker
-  - Versão do Java
   - Versão do Node.js
 - Logs ou mensagens de erro relevantes
 

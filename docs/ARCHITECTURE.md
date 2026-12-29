@@ -7,9 +7,9 @@ flowchart LR
     Web["Web · React<br/>:5173 dev · :3000 Docker"]
     Mobile["Mobile · Expo"]
 
-    subgraph API["API Spring Boot :8080"]
+    subgraph API["API Express :8080"]
         direction TB
-        Controller["TaskController<br/>HTTP"] --> Service["TaskService<br/>regras · transação"]
+        Controller["TaskController<br/>HTTP"] --> Service["TaskService<br/>regras"]
         Service --> Mapper["TaskMapper<br/>Task ↔ DTOs"]
         Service --> Repository["TaskRepository<br/>acesso a dados"]
     end
@@ -26,13 +26,13 @@ flowchart LR
 | Peça | Responsabilidade | Não deve |
 |------|------------------|----------|
 | `TaskController` | receber HTTP, validar a entrada, definir o status | ter regra de negócio |
-| `TaskControllerDocs` | anotações do Swagger | ter código |
-| `TaskService` | regras e transações | conhecer HTTP |
-| `TaskMapper` | converter entidade ↔ DTO, campo a campo | acessar o banco |
+| `taskRoutes` | ligar endereço e método ao controller | ter lógica |
+| `TaskService` | regras | conhecer HTTP |
+| `taskMapper` | converter entidade ↔ DTO, campo a campo | acessar o banco |
 | `TaskRepository` | acessar o banco | ter regra de negócio |
 | `Task` | representar a linha da tabela | sair do backend |
 | `TaskRequest` / `TaskResponse` | contrato de entrada e saída da API | conhecer o banco |
-| `GlobalExceptionHandler` | transformar exceções em respostas de erro | |
+| `errorHandler` | transformar erros em respostas de erro | |
 
 ## Camadas na web e no mobile
 
@@ -64,7 +64,8 @@ sequenceDiagram
     S->>R: findById(1)
     R->>DB: SELECT
     S->>S: completed = !completed
-    Note over S,DB: fim da transação: o JPA faz o UPDATE
+    S->>R: update(task)
+    R->>DB: UPDATE
     S-->>C: TaskResponse
     C-->>A: 200 + JSON
     A-->>H: Task
@@ -93,23 +94,21 @@ Todos seguem o formato `ProblemDetail` ([RFC 9457](https://www.rfc-editor.org/rf
 | 415 | `Content-Type` diferente de JSON |
 | 500 | erro inesperado (detalhes só no log) |
 
-## Transações e concorrência
+## Concorrência
 
-`@Transactional` garante que as operações de um método sejam gravadas todas juntas, ou nenhuma. Ela
-**não** impede, sozinha, que duas transações leiam a mesma tarefa e uma sobrescreva a outra. Quem
-detecta isso é o campo `@Version`: o `UPDATE` só funciona se a versão ainda for a que foi lida;
-caso contrário a API responde 409.
+Duas requisições podem ler a mesma tarefa e uma sobrescrever a outra. O campo `version` evita isso: o
+`UPDATE` só funciona se a versão ainda for a que foi lida; caso contrário a API responde 409.
 
-Isso protege o intervalo entre a leitura e a gravação dentro do servidor. Detectar que o usuário
-editou um formulário desatualizado exigiria enviar a versão ao cliente (bom exercício).
+Detectar que o usuário editou um formulário desatualizado exigiria enviar a versão ao cliente (bom
+exercício).
 
 ## Banco de dados
 
-As tabelas são criadas pelas migrations do Flyway em `backend/src/main/resources/db/migration`.
-Para mudar o banco, crie um novo arquivo (`V2__...sql`); nunca edite uma migration já aplicada.
+As tabelas são criadas pelas migrations do Prisma em `backend/prisma/migrations`. Para mudar o banco,
+altere o `schema.prisma` e gere uma nova migration; nunca edite uma já aplicada.
 
 ## CORS e proxy
 
 Na web, o Vite (desenvolvimento) e o nginx (Docker) repassam `/api` para o backend, então o navegador
-enxerga uma só origem. O CORS configurado em `CorsConfig` vale para chamadas diretas de outra origem,
+enxerga uma só origem. O CORS configurado em `config/cors.ts` vale para chamadas diretas de outra origem,
 como o Expo no navegador. O app nativo não passa por CORS.

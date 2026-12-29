@@ -3,22 +3,21 @@
 ## Como rodar
 
 ```bash
-cd backend && ./mvnw verify      # relatório de cobertura: target/site/jacoco/index.html
+cd backend && npm run verify     # relatório de cobertura: coverage/index.html
 cd frontend && npm test
 ```
 
-Os testes do backend usam o banco H2 em memória no modo MySQL (profile `test`), executando as mesmas
-migrations. Não é preciso Docker.
+Os testes do backend não usam banco nem Docker.
 
-## Um tipo de teste por camada (backend)
+## Testes do backend (Vitest)
 
-| Classe | O que sobe | O que ensina |
-|--------|-----------|--------------|
-| `TaskMapperTest` | nada | teste unitário puro |
-| `TaskServiceTest` | nada; repository simulado | Mockito (`@Mock`, `@Spy`, `@InjectMocks`) |
-| `TaskControllerTest` | só a camada web | `@WebMvcTest`, `MockMvc`, `@MockitoBean` |
-| `TaskRepositoryTest` | só o JPA | `@DataJpaTest` e rollback automático |
-| `ApiIntegrationTest` | a aplicação inteira | `@SpringBootTest` e `RestTestClient` |
+| Arquivo | O que sobe | O que ensina |
+|---------|-----------|--------------|
+| `taskMapper.test.ts` | nada | teste unitário puro |
+| `TaskService.test.ts` | nada; repository simulado | `vi.fn` |
+| `api.test.ts` | a aplicação com repository em memória | Supertest |
+
+O `PrismaTaskRepository` é conferido pelo teste de ponta a ponta, com o MySQL de verdade.
 
 ## Estrutura de um teste
 
@@ -38,3 +37,5 @@ Com a stack no ar:
 ```bash
 bash scripts/smoke-test.sh http://localhost:3000
 ```
+
+Ou rode a coleção do Bruno (pasta `bruno/`).

@@ -1,4 +1,5 @@
-target
-.vscode
-.idea
-HELP.md
+node_modules
+coverage
+src/generated
+test
+.env

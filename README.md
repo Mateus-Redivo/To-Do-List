@@ -1,12 +1,11 @@
 # To-Do List — projeto didático full stack
 
 Uma lista de tarefas completa, feita para aprender **arquitetura em camadas**, **banco de dados**,
-**front-end web**, **integração front ↔ back** e **mobile**. O código é propositalmente manual (sem
-Lombok nem MapStruct) para que nada aconteça "por mágica".
+**front-end web**, **integração front ↔ back** e **mobile**. O código é propositalmente manual para que nada aconteça "por mágica".
 
 | Parte | Tecnologias |
 |-------|-------------|
-| API (`backend/`) | Java 25, Spring Boot 4.2, Spring Data JPA, Flyway, Swagger |
+| API (`backend/`) | Node 26, TypeScript 7, Express 5, Prisma 7, Zod, Swagger |
 | Banco | MySQL 9.7 |
 | Web (`frontend/`) | React 19.3, TypeScript 6, Vite 8, Tailwind CSS 4, Lucide |
 | Mobile (`mobile/`) | Expo SDK 58, React Native 0.88, Lucide |
@@ -30,7 +29,7 @@ Para parar: `docker compose down` (acrescente `-v` para apagar os dados).
 
 ## Rodar em modo de desenvolvimento
 
-Requisitos: JDK 25, Node 26 (ou 24) e Docker.
+Requisitos: Node 26 (ou 24) e Docker.
 
 ```bash
 # 1. banco
@@ -38,7 +37,9 @@ docker compose up -d database
 
 # 2. API (em outro terminal)
 cd backend
-./mvnw spring-boot:run          # no Windows: .\mvnw.cmd spring-boot:run
+npm install
+npm run migrate
+npm run dev
 
 # 3. web (em outro terminal)
 cd frontend
@@ -68,7 +69,7 @@ Há uma coleção do [Bruno](https://www.usebruno.com/) pronta em [`bruno/`](bru
 ## Testes
 
 ```bash
-cd backend  && ./mvnw verify                                  # testes + cobertura (não precisa de Docker)
+cd backend  && npm run verify                                 # tipos + testes (não precisa de Docker)
 cd frontend && npm run lint && npm test && npm run build
 cd mobile   && npm run typecheck
 ```
@@ -76,7 +77,7 @@ cd mobile   && npm run typecheck
 ## Estrutura
 
 ```text
-backend/    API em camadas: controller → service → repository (+ dto, mapper, model, exceptions)
+backend/    API em camadas: routes → controller → service → repository (+ dto, mapper, model, exceptions)
 frontend/   web: types → services → hooks → components
 mobile/     app: a mesma organização da web
 docs/       arquitetura, guias e a trilha de aulas

@@ -2,8 +2,8 @@
 
 | Aula | Tema | Entrega |
 |------|------|---------|
-| [1](01-rest.md) | HTTP, REST e Spring Boot | endpoint com lista em memória |
-| [2](02-banco.md) | Docker, MySQL, JPA e Flyway | CRUD persistindo |
+| [1](01-rest.md) | HTTP, REST, Node e Express | endpoint com lista em memória |
+| [2](02-banco.md) | Docker, MySQL, Prisma e migrations | CRUD persistindo |
 | [3](03-camadas.md) | Arquitetura em camadas | controller, service, repository, DTO, mapper |
 | [4](04-erros.md) | Validação, erros e Swagger | respostas `ProblemDetail` |
 | [5](05-testes.md) | Testes | um teste por camada |
@@ -14,11 +14,6 @@
 
 O código deste repositório é o **resultado final**. Nas aulas o aluno reconstrói o projeto, e usa o
 código pronto como referência.
-
-## Depois, em outro momento
-
-Quando o aluno já souber fazer à mão, vale apresentar **Lombok** (gera getters e construtores) e
-**MapStruct** (gera o mapper) e comparar com o código escrito.
 
 ## Desafios extras
 

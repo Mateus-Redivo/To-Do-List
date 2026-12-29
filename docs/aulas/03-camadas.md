@@ -3,22 +3,23 @@
 **Objetivo:** separar responsabilidades.
 
 ## Conceitos
-- Controller fala HTTP; service aplica regras; repository acessa dados.
-- Injeção de dependência pelo construtor.
-- DTO: o que entra e sai não é a entidade.
+- Rota liga o endereço; controller fala HTTP; service aplica regras; repository acessa dados.
+- Classe e injeção de dependência pelo construtor.
+- `interface` como contrato: o service não sabe qual banco existe por trás.
+- DTO: o que entra e sai não é a linha do banco.
 - Mapper escrito à mão.
-- `@Transactional` e *dirty checking*.
 
 ## Passo a passo
-1. Criar `TaskRequest`, `TaskResponse` e `TaskMapper`.
-2. Mover a lógica do controller para `TaskService`.
-3. Criar `TaskNotFoundException` e o método `getTask`.
-4. Deixar cada método do controller com uma linha.
+1. Criar `TaskRequest`, `TaskResponse` e `taskMapper`.
+2. Criar a interface `TaskRepository` e o `PrismaTaskRepository`.
+3. Mover a lógica para `TaskService` e criar `TaskNotFoundError` e o método `getTask`.
+4. Criar `TaskController` e `taskRoutes`.
+5. Juntar as peças em `createApp`.
 
 ## Exercício
 Criar `GET /api/tasks/pendentes` passando pelas três camadas.
 
 ## Perguntas para a turma
-- Por que não devolver a entidade direto?
-- Por que `completed` é `Boolean` no request e `boolean` no response?
-- Por que o `update` não chama `save()`?
+- Por que não devolver a linha do banco direto?
+- Por que os métodos do controller são arrow functions?
+- Por que a rota `/pendentes` precisa vir antes de `/:id`?
