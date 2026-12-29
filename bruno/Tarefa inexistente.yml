@@ -15,3 +15,6 @@ runtime:
 
 settings:
   encodeUrl: true
+
+docs: |-
+  Depois de remover, o mesmo id responde 404.

@@ -1,10 +1,64 @@
 opencollection: 1.0.0
 
 info:
-  name: To-Do List API
+  name: TDL API Java
 bundled: false
 extensions:
   bruno:
     ignore:
       - node_modules
       - .git
+
+request:
+  headers:
+    - name: Accept
+      value: application/json
+  variables:
+    - name: tituloTarefa
+      value: Estudar APIs
+  scripts:
+    - type: before-request
+      code: |-
+        console.log(req.getMethod() + " " + req.getUrl());
+
+docs:
+  content: |-
+    # TDL API Java
+
+    Rode as requisições **em ordem**, com o ambiente **Local** selecionado.
+
+    ## Headers
+    Informações enviadas junto da requisição.
+    - `Accept: application/json` está na coleção, então vale para todas as requisições.
+    - `Content-Type: application/json` o Bruno coloca sozinho quando o corpo é JSON.
+    - Experimente: crie uma tarefa com o corpo como texto e veja o status 415.
+
+    ## Docs
+    Texto em Markdown que explica a coleção (esta página) ou cada requisição (aba **Docs**).
+
+    ## Vars
+    Valores reaproveitados com `{{nome}}`.
+
+    | Tipo | Onde fica | Exemplo aqui |
+    |------|-----------|--------------|
+    | de ambiente | `environments/Local.yml` | `{{api}}`, o endereço da API |
+    | de coleção | configurações da coleção | `{{tituloTarefa}}` |
+    | de execução | criada por script, some ao fechar o Bruno | `{{taskId}}` |
+
+    Se o mesmo nome existir em mais de um lugar, a de execução vence a de ambiente, que vence a de coleção.
+    Segredos não vão para o Git: marque a variável de ambiente como **Secret**.
+
+    ## Auth
+    Diz quem está chamando. Esta API **não tem** autenticação, por isso nada está configurado.
+    Quando tiver, escolha o tipo na aba **Auth** da coleção (por exemplo, **Bearer Token** com
+    `{{token}}`) e deixe cada requisição como **Inherit**.
+
+    ## Scripts
+    JavaScript que roda em volta da requisição.
+    - **Pre Request:** antes de enviar. A coleção mostra o método e a URL no console.
+    - **Post Response:** depois da resposta. "Criar tarefa" guarda o id com `bru.setVar("taskId", ...)`.
+
+    ## Tests e Assert
+    - **Assert:** conferência simples, sem código (`res.status` igual a `201`).
+    - **Tests:** conferência em JavaScript, com `test` e `expect`.
+  type: text/markdown

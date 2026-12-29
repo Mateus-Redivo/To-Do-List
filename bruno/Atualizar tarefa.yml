@@ -27,3 +27,6 @@ runtime:
 
 settings:
   encodeUrl: true
+
+docs: |-
+  O PUT envia a tarefa inteira. Sem `completed`, o valor atual é mantido.

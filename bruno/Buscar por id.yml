@@ -16,8 +16,11 @@ runtime:
     - type: tests
       code: |-
         test("devolve a tarefa criada", function () {
-          expect(res.body.title).to.equal("Estudar APIs");
+          expect(res.body.title).to.equal(bru.getCollectionVar("tituloTarefa"));
         });
 
 settings:
   encodeUrl: true
+
+docs: |-
+  Usa a variável `{{taskId}}` criada em "Criar tarefa".

@@ -21,3 +21,6 @@ runtime:
 
 settings:
   encodeUrl: true
+
+docs: |-
+  Devolve todas as tarefas. A lista vazia também é 200.

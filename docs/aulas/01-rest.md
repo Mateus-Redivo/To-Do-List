@@ -12,6 +12,7 @@
 2. Criar um record `TaskResponse`.
 3. Criar um controller que guarda as tarefas em uma `List`.
 4. Testar no Bruno com a coleção da pasta `bruno/` (ambiente **Local**).
+   A aba **Docs** da coleção explica headers, vars, auth, scripts e testes.
 
 ## Exercício
 Implementar o `DELETE`, respondendo 204.
