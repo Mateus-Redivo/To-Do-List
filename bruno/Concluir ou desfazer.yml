@@ -21,3 +21,6 @@ runtime:
 
 settings:
   encodeUrl: true
+
+docs: |-
+  O PATCH muda só uma parte: alterna `completed`. Não tem corpo.

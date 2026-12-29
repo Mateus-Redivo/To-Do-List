@@ -17,6 +17,7 @@
 5. Criar `src/server.ts` guardando as tarefas em um array.
 6. Rodar com `node --watch src/server.ts` (o Node executa TypeScript direto).
 7. Testar no Bruno com a coleção da pasta `bruno/` (ambiente **Local**).
+   A aba **Docs** da coleção explica headers, vars, auth, scripts e testes.
 
 ## Exercício
 Implementar o `DELETE`, respondendo 204.

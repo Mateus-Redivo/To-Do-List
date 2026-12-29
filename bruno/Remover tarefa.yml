@@ -15,3 +15,6 @@ runtime:
 
 settings:
   encodeUrl: true
+
+docs: |-
+  Responde 204, sem corpo.

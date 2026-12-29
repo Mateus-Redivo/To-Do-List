@@ -21,3 +21,6 @@ runtime:
 
 settings:
   encodeUrl: true
+
+docs: |-
+  Título vazio: a API responde 400 e explica o erro em `errors`.

@@ -10,7 +10,7 @@ http:
     type: json
     data: |-
       {
-        "title": "Estudar APIs",
+        "title": "{{tituloTarefa}}",
         "description": "Completar o tutorial"
       }
 
@@ -31,3 +31,6 @@ runtime:
 
 settings:
   encodeUrl: true
+
+docs: |-
+  Cria uma tarefa e responde 201. O script **Post Response** guarda o id em `taskId`.
