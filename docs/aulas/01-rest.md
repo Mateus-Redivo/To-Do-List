@@ -11,7 +11,7 @@
 1. Gerar o projeto em <https://start.spring.io> (Maven, Java 25, dependência *Spring Web*).
 2. Criar um record `TaskResponse`.
 3. Criar um controller que guarda as tarefas em uma `List`.
-4. Testar com o arquivo `backend/requests.http`.
+4. Testar no Bruno com a coleção da pasta `bruno/` (ambiente **Local**).
 
 ## Exercício
 Implementar o `DELETE`, respondendo 204.

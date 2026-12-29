@@ -1,0 +1,23 @@
+info:
+  name: Concluir ou desfazer
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: "{{api}}/{{taskId}}/toggle"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+  scripts:
+    - type: tests
+      code: |-
+        test("marca como concluida", function () {
+          expect(res.body.completed).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true

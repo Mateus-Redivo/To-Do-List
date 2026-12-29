@@ -1,0 +1,17 @@
+info:
+  name: Remover tarefa
+  type: http
+  seq: 7
+
+http:
+  method: DELETE
+  url: "{{api}}/{{taskId}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
+
+settings:
+  encodeUrl: true

@@ -1,0 +1,33 @@
+info:
+  name: Criar tarefa
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{api}}"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Estudar APIs",
+        "description": "Completar o tutorial"
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("taskId", res.body.id);
+    - type: tests
+      code: |-
+        test("nasce pendente", function () {
+          expect(res.body.completed).to.equal(false);
+        });
+
+settings:
+  encodeUrl: true

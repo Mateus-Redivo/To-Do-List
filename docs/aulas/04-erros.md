@@ -11,7 +11,7 @@
 ## Passo a passo
 1. Anotar o `TaskRequest`.
 2. Criar o `GlobalExceptionHandler`.
-3. Provocar cada erro pelo `requests.http` e conferir o status.
+3. Provocar cada erro pelo Bruno e conferir o status.
 4. Criar a interface `TaskControllerDocs`.
 
 ## Exercício

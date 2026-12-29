@@ -1,0 +1,4 @@
+name: Local
+variables:
+  - name: api
+    value: http://localhost:8080/api/tasks

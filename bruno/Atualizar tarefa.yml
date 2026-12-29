@@ -1,0 +1,29 @@
+info:
+  name: Atualizar tarefa
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{api}}/{{taskId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Estudar APIs REST"
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+  scripts:
+    - type: tests
+      code: |-
+        test("altera o titulo", function () {
+          expect(res.body.title).to.equal("Estudar APIs REST");
+        });
+
+settings:
+  encodeUrl: true

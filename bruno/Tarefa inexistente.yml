@@ -1,0 +1,17 @@
+info:
+  name: Tarefa inexistente
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{api}}/{{taskId}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+
+settings:
+  encodeUrl: true

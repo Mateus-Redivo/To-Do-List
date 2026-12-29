@@ -63,7 +63,7 @@ npm start
 | PATCH | `/api/tasks/{id}/toggle` | conclui / desfaz | 200 |
 | DELETE | `/api/tasks/{id}` | remove | 204 |
 
-Há exemplos prontos em [`backend/requests.http`](backend/requests.http).
+Há uma coleção do [Bruno](https://www.usebruno.com/) pronta em [`bruno/`](bruno/): abra a pasta, escolha o ambiente **Local** e rode as requisições em ordem.
 
 ## Testes
 

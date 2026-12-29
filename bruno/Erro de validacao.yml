@@ -1,0 +1,23 @@
+info:
+  name: Erro de validacao
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{api}}"
+  body:
+    type: json
+    data: |-
+      {
+        "title": ""
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
