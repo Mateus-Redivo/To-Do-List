@@ -23,7 +23,7 @@ export function TaskList({ tasks, loading, ...actions }: TaskListProps) {
     <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-xl font-semibold text-gray-800">Suas tarefas ({tasks.length})</h2>
-        {tasks.length > 0 && <span className="text-sm text-gray-500">{completed} concluídas</span>}
+        {tasks.length > 0 && <span className="text-sm text-gray-500">{completed} {completed === 1 ? 'concluída' : 'concluídas'}</span>}
       </div>
 
       {tasks.length === 0 ? (

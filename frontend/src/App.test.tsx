@@ -55,6 +55,22 @@ describe('App', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Concluir "Estudar React"' }))
 
-    expect(await screen.findByText('1 concluídas')).toBeInTheDocument()
+    expect(await screen.findByText('1 concluída')).toBeInTheDocument()
+  })
+
+  it('só remove depois de confirmar no diálogo', async () => {
+    const fetchMock = mockApi({ body: [task] })
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+    render(<App />)
+    const remove = await screen.findByRole('button', { name: 'Remover "Estudar React"' })
+
+    await userEvent.click(remove)
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    await userEvent.click(remove)
+    await userEvent.click(screen.getByRole('button', { name: 'Remover' }))
+    expect(await screen.findByText('Nenhuma tarefa encontrada')).toBeInTheDocument()
   })
 })
