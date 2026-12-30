@@ -30,7 +30,7 @@ export function TaskList({ tasks, loading, onRefresh, header, ...actions }: Task
           {header}
           <View style={styles.summary}>
             <Text style={styles.summaryTitle}>Suas tarefas ({tasks.length})</Text>
-            <Text style={styles.muted}>{completed} concluídas</Text>
+            <Text style={styles.muted}>{completed} {completed === 1 ? 'concluída' : 'concluídas'}</Text>
           </View>
         </>
       }

@@ -6,3 +6,8 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
+
+// O jsdom ainda não implementa o showModal do <dialog>
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true
+}

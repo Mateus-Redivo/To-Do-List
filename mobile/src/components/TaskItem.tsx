@@ -1,10 +1,11 @@
 import { Check, Pencil, Trash2, Undo2 } from 'lucide-react-native'
 import { useState } from 'react'
-import { Alert, Platform, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { colors, radius, spacing } from '../styles/theme'
 import type { Task, TaskInput } from '../types/task'
 import { TaskForm } from './TaskForm'
 import { Button } from './ui/Button'
+import { ConfirmDialog } from './ui/ConfirmDialog'
 
 export interface TaskActions {
   onUpdate: (id: number, input: TaskInput) => Promise<boolean>
@@ -12,23 +13,9 @@ export interface TaskActions {
   onDelete: (id: number) => void
 }
 
-function confirmRemoval(onConfirm: () => void) {
-  const question = 'Tem certeza que deseja remover esta tarefa?'
-
-  // O Alert com botões não funciona no navegador
-  if (Platform.OS === 'web') {
-    if (window.confirm(question)) onConfirm()
-    return
-  }
-
-  Alert.alert('Confirmar exclusão', question, [
-    { text: 'Cancelar', style: 'cancel' },
-    { text: 'Remover', style: 'destructive', onPress: onConfirm },
-  ])
-}
-
 export function TaskItem({ task, onUpdate, onToggle, onDelete }: TaskActions & { task: Task }) {
   const [editing, setEditing] = useState(false)
+  const [confirming, setConfirming] = useState(false)
 
   async function handleUpdate(input: TaskInput) {
     const saved = await onUpdate(task.id, input)
@@ -67,9 +54,21 @@ export function TaskItem({ task, onUpdate, onToggle, onDelete }: TaskActions & {
           label="Remover"
           variant="danger"
           iconOnly
-          onPress={() => confirmRemoval(() => onDelete(task.id))}
+          onPress={() => setConfirming(true)}
         />
       </View>
+
+      <ConfirmDialog
+        visible={confirming}
+        title="Remover tarefa?"
+        message={`"${task.title}" será removida. Essa ação não pode ser desfeita.`}
+        confirmLabel="Remover"
+        onConfirm={() => {
+          setConfirming(false)
+          onDelete(task.id)
+        }}
+        onCancel={() => setConfirming(false)}
+      />
     </View>
   )
 }

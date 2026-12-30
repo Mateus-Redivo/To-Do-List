@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { Task, TaskInput } from '../types/task'
 import { TaskForm } from './TaskForm'
 import { Button } from './ui/Button'
+import { ConfirmDialog } from './ui/ConfirmDialog'
 
 export interface TaskActions {
   onUpdate: (id: number, input: TaskInput) => Promise<boolean>
@@ -12,15 +13,12 @@ export interface TaskActions {
 
 export function TaskItem({ task, onUpdate, onToggle, onDelete }: TaskActions & { task: Task }) {
   const [editing, setEditing] = useState(false)
+  const [confirming, setConfirming] = useState(false)
 
   async function handleUpdate(input: TaskInput) {
     const saved = await onUpdate(task.id, input)
     if (saved) setEditing(false)
     return saved
-  }
-
-  function handleDelete() {
-    if (window.confirm('Tem certeza que deseja remover esta tarefa?')) onDelete(task.id)
   }
 
   if (editing) {
@@ -75,13 +73,26 @@ export function TaskItem({ task, onUpdate, onToggle, onDelete }: TaskActions & {
         </Button>
         <Button
           variant="danger"
-          onClick={handleDelete}
+          onClick={() => setConfirming(true)}
           aria-label={`Remover "${task.title}"`}
           title="Remover"
         >
           <Trash2 aria-hidden className="size-4" />
         </Button>
       </div>
+
+      {confirming && (
+        <ConfirmDialog
+          title="Remover tarefa?"
+          message={`"${task.title}" será removida. Essa ação não pode ser desfeita.`}
+          confirmLabel="Remover"
+          onConfirm={() => {
+            setConfirming(false)
+            onDelete(task.id)
+          }}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
     </li>
   )
 }
