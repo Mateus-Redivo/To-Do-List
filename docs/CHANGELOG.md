@@ -14,7 +14,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Erros no formato `ProblemDetail`; DTO único dividido em `TaskRequest` e `TaskResponse`
 - Banco criado por migrations do Flyway; `@Version` na entidade
 - Web em Tailwind CSS 4 com ícones Lucide; web e mobile com a mesma organização
-- Documentação reescrita e trilha de aulas em `docs/aulas/`
+- Documentação reescrita
 
 ### Corrigido
 
