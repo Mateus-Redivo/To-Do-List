@@ -10,7 +10,6 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Backend reescrito em Node 26 e TypeScript 7 (Express, Prisma, Zod, Vitest)
 - Mesmas rotas, respostas e tabela da versão em Java; web e mobile não mudaram
 - Saúde da API em `/health`; volume do banco separado (`mysql_ts_data`)
-- Aulas 1 a 5 reescritas para Node
 
 ## [2.0.0] - 2026-12-05
 
@@ -21,7 +20,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Erros no formato `ProblemDetail`; DTO único dividido em `TaskRequest` e `TaskResponse`
 - Banco criado por migrations do Flyway; `@Version` na entidade
 - Web em Tailwind CSS 4 com ícones Lucide; web e mobile com a mesma organização
-- Documentação reescrita e trilha de aulas em `docs/aulas/`
+- Documentação reescrita
 
 ### Corrigido
 

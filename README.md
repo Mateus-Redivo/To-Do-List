@@ -80,12 +80,11 @@ cd mobile   && npm run typecheck
 backend/    API em camadas: routes → controller → service → repository (+ dto, mapper, model, exceptions)
 frontend/   web: types → services → hooks → components
 mobile/     app: a mesma organização da web
-docs/       arquitetura, guias e a trilha de aulas
+docs/       arquitetura e guias
 ```
 
 ## Documentação
 
-- [Trilha de aulas](docs/aulas/README.md)
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Backend](docs/BACKEND.md) · [Web](docs/FRONTEND.md) · [Mobile](docs/MOBILE.md) · [Testes](docs/TESTS.md)
 - [Problemas comuns](docs/TROUBLESHOOTING.md)
